@@ -42,7 +42,7 @@ void setup(){
 }
 
 void loop(){
-     brake = (brake_adc.analogRead() + 300000) / 12;    // adc.analogRead()/128
+     brake = (brake_adc.analogRead() + 300000) / 14;
      delayMicroseconds(500);
 
      throttle = 1100 - throttleclutch_adc.getSingleEnded(0);
