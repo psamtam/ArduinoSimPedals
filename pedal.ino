@@ -21,6 +21,9 @@ float clutch_normalised = 0;
 int32_t throttle_final = 0;
 int32_t clutch_final = 0;
 
+int32_t brakes[] = {0, 0, 0, 0, 0};
+
+
 void setup(){
      bool i;
 
@@ -48,8 +51,21 @@ void setup(){
      joystick.begin();
 }
 
+int32_t mean_brake(int32_t newVal){
+    static int32_t sum = 0;
+    static uint8_t idx = 0;
+
+    sum -= brakes[idx];
+    brakes[idx] = newVal;
+    sum += newVal;
+
+    idx = (idx + 1) % 5;
+    return sum / 5;
+}
+
+
 void loop(){
-     brake = (brake_adc.analogRead() + 300000) / 12;
+     loadcell_adc = (brake_adc.analogRead() + 300000) / 12;
      delayMicroseconds(500);
 
      throttle = constrain(2047 - (int32_t)throttleclutch_adc.getSingleEnded(0), 0, 1122);
@@ -61,6 +77,8 @@ void loop(){
 
      throttle_final = (int32_t) ((throttle_normalised + 0.1 * sin(PI * pow(throttle_normalised, 0.6))) * 2047);
      clutch_final = (int32_t) (pow(clutch_normalised, 0.7) * 1023);
+
+     brake = mean_brake(loadcell_adc);
 
      joystick.setXAxis(throttle_final);
      joystick.setYAxis(brake);
